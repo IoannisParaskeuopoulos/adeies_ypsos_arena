@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Αθηνών Αρένα — Άδειες Εργασίας σε Ύψος (ΜΠΑΛΛΙΑΝ / EF)</title>
+  <!-- SheetJS for exact .xlsx export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- QRCode.js for permanent team QR codes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; }
+    
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.3px; }
+    header .sub { font-size: 0.8rem; color: #94a3b8; }
+    .sync-badge {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .dot.local { background: #f59e0b; }
+
+    nav {
+      display: flex;
+      background: #fff;
+      border-bottom: 2px solid var(--border);
+      overflow-x: auto;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    nav button {
+      flex: 1;
+      min-width: 120px;
+      padding: 14px 12px;
+      border: none;
+      background: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    nav button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .container { max-width: 1100px; margin: 18px auto; padding: 0 14px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid #e2e8f0;
+    }
+    .card h2 { margin: 0 0 14px 0; font-size: 1.1rem; color: var(--primary); display: flex; align-items: center; justify-content: space-between; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; color: #334155; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    input[readonly] { background: #f8fafc; font-weight: 700; color: var(--accent); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      background: #e2e8f0;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #1e293b;
+    }
+    .chip:hover { background: #cbd5e1; }
+    .chip.date-btn.selected { background: var(--accent); color: #fff; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; width: 100%; font-size: 1.05rem; padding: 14px; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; }
+
+    /* Daily Dashboard Cards */
+    .date-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .company-group {
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .company-group.highlight-qr {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.2);
+    }
+    .company-header {
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .company-title { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+    .permit-row {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .permit-row:last-child { border-bottom: none; }
+    .badge {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-pending { background: var(--warning-bg); color: #92400e; }
+    .badge-open { background: var(--success-bg); color: #166534; }
+    .badge-closed { background: #e2e8f0; color: #475569; }
+
+    /* QR Grid */
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .qr-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      background: #fff;
+      page-break-inside: avoid;
+    }
+    .qr-card h3 { margin: 0 0 4px 0; font-size: 1.05rem; color: var(--primary); }
+    .qr-card p { margin: 0 0 10px 0; font-size: 0.8rem; color: var(--muted); }
+    .qr-box { display: flex; justify-content: center; margin: 8px 0; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; white-space: nowrap; }
+    th { background: #0f172a; color: #fff; }
+    tr:nth-child(even) { background: #f8fafc; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      z-index: 100;
+      display: none;
+    }
+
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      body { background: #fff; }
+      .qr-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>ΑΘΗΝΩΝ ΑΡΕΝΑ — Άδειες Εργασίας σε Ύψος</h1>
+    <div class="sub">ΜΠΑΛΛΙΑΝ ΤΕΧΝΙΚΗ Α.Ε. / ENGINEERING FORCE</div>
+  </div>
+  <div class="sync-badge" id="syncStatus">
+    <span class="dot local" id="syncDot"></span>
+    <span id="syncText">Τοπική Αποθήκευση (Browser)</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="switchTab('tab-today')" id="btn-tab-today">📋 Σημερινές Άδειες (Άνοιγμα / Κλείσιμο)</button>
+  <button onclick="switchTab('tab-new')" id="btn-tab-new">➕ Έκδοση Νέας Άδειας</button>
+  <button onclick="switchTab('tab-qr')" id="btn-tab-qr">📱 Μόνιμα QR Συνεργείων</button>
+  <button onclick="switchTab('tab-excel')" id="btn-tab-excel">📊 Excel & Ρυθμίσεις</button>
+</nav>
+
+<div class="container">
+
+  <!-- TAB 1: DAILY DASHBOARD (OPEN / CLOSE) -->
+  <div id="tab-today" class="tab-content active">
+    <div class="date-bar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label style="margin:0;">Ημερομηνία Εργασιών:</label>
+        <input type="date" id="filterDate" style="width:auto;" onchange="renderToday()" />
+        <button class="btn btn-outline btn-sm" onclick="setFilterToday()">Σήμερα</button>
+        <button class="btn btn-outline btn-sm" onclick="setFilterTomorrow()">Αύριο</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <select id="filterCompany" style="width:auto;" onchange="renderToday()">
+          <option value="ALL">Όλες οι Εταιρείες</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="exportToExcel()">📥 Εξαγωγή Excel</button>
+      </div>
+    </div>
+
+    <div id="qrBanner" class="card" style="display:none; background:#eff6ff; border:2px solid #2563eb;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <strong style="color:#1d4ed8; font-size:1.05rem;">📱 Σκαναρίστηκε το μόνιμο QR της εταιρείας: <span id="qrBannerCompany"></span></strong>
+          <div style="font-size:0.88rem; color:#334155;">Εμφανίζονται οι σημερινές ενεργές άδειες αυτού του συνεργείου.</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="clearQrFilter()">Εμφάνιση Όλων</button>
+      </div>
+    </div>
+
+    <div id="todayList"></div>
+  </div>
+
+  <!-- TAB 2: NEW PERMIT FORM -->
+  <div id="tab-new" class="tab-content">
+    <div class="card">
+      <h2>➕ Καταχώρηση Νέας Άδειας Εργασίας σε Ύψος</h2>
+      <form id="permitForm" onsubmit="createPermit(event)">
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div>
+            <label>Ημερομηνία Έκδοσης (Χαρτιού)</label>
+            <input type="date" id="issueDate" required onchange="updatePermitNumber()" />
+          </div>
+          <div>
+            <label>Αριθμός Άδειας (Αυτόματος)</label>
+            <input type="text" id="permitNumber" readonly />
+          </div>
+          <div>
+            <label>Ημερομηνία Εκτέλεσης Εργασίας</label>
+            <input type="date" id="workDate" required />
+            <div class="chips">
+              <button type="button" class="chip" onclick="setWorkDateOffset(0)">Σήμερα</button>
+              <button type="button" class="chip" onclick="setWorkDateOffset(1)">Αύριο</button>
+              <button type="button" class="chip" onclick="setWorkDateOffset(2)">Μεθαύριο</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div>
+            <label>Εταιρεία / Υπεργολάβος *</label>
+            <input list="companiesList" id="companyInput" placeholder="Επιλέξτε ή γράψτε εταιρεία..." required onchange="autoFillForeman()" />
+            <datalist id="companiesList"></datalist>
+            <div class="chips" id="quickCompanyChips"></div>
+          </div>
+          <div>
+            <label>Υπεύθυνος Ασφαλείας Συνεργείου (Εργοδηγός)</label>
+            <input type="text" id="foremanInput" placeholder="π.χ. ΚΑΡΑΚΩΣΤΑΣ Χ." required />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div>
+            <label>Περιοχή / Ζώνη Εργασίας (BLD) *</label>
+            <input type="text" id="zoneInput" placeholder="π.χ. -2 (ΚΟΥΖΙΝΑ) ή 3ος (ΠΕΙΡΑΙΩΣ)" required />
+            <div class="chips">
+              <button type="button" class="chip" onclick="setVal('zoneInput', '-2 (ΚΟΥΖΙΝΑ)')">-2 Κουζίνα</button>
+              <button type="button" class="chip" onclick="setVal('zoneInput', '-2 (ΑΡΕΝΑ)')">-2 Αρένα</button>
+              <button type="button" class="chip" onclick="setVal('zoneInput', 'ΙΣΟΓΕΙΟ (ΑΡΕΝΑ)')">Ισόγειο Αρένα</button>
+              <button type="button" class="chip" onclick="setVal('zoneInput', '1ος (WC)')">1ος WC</button>
+              <button type="button" class="chip" onclick="setVal('zoneInput', '2ος STUDIO')">2ος Studio</button>
+              <button type="button" class="chip" onclick="setVal('zoneInput', '3ος (ΠΕΙΡΑΙΩΣ)')">3ος Πειραιώς</button>
+              <button type="button" class="chip" onclick="setVal('zoneInput', 'ΔΩΜΑ (ΠΥΡΓΟΣ)')">Δώμα Πύργος</button>
+            </div>
+          </div>
+          <div>
+            <label>Περιγραφή Εργασιών & Μέσο *</label>
+            <input type="text" id="descInput" placeholder="π.χ. ΤΟΠΟΘΕΤΗΣΗ ΣΧΑΡΑΣ - ΣΚΑΛΑ" required />
+            <div class="chips">
+              <button type="button" class="chip" onclick="appendDesc('ΤΟΠΟΘΕΤΗΣΗ ΣΧΑΡΑΣ-ΚΑΛΩΔΙΩΝ')">Σχάρα/Καλώδια</button>
+              <button type="button" class="chip" onclick="appendDesc('ΤΟΠΟΘΕΤΗΣΗ ΓΥΨΟΣΑΝΙΔΑΣ')">Γυψοσανίδα</button>
+              <button type="button" class="chip" onclick="appendDesc('ΑΡΜΩΣΗ-ΕΞΑΡΜΩΣΗ ΙΚΡΙΩΜΑΤΩΝ')">Ικριώματα</button>
+              <button type="button" class="chip" onclick="appendDesc('(ΣΚΑΛΑ ΤΥΠΟΥ Λ)')">+ Σκάλα Λ</button>
+              <button type="button" class="chip" onclick="appendDesc('(ΙΚΡΙΩΜΑ)')">+ Ικρίωμα</button>
+              <button type="button" class="chip" onclick="appendDesc('(MEWP)')">+ MEWP</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:18px;">
+          <div>
+            <label>Υπεύθυνος Χώρου (ΜΠΑΛΛΙΑΝ)</label>
+            <input list="siteManagersList" id="siteManagerInput" value="ΜΑΤΖΟΥΡΑΝΑΚΗΣ Ν." required />
+            <datalist id="siteManagersList">
+              <option value="ΜΑΤΖΟΥΡΑΝΑΚΗΣ Ν.">
+              <option value="ΟΙΚΟΝΟΜΟΥ Γ.">
+              <option value="ΚΟΥΚΟΥΒΑΝΗΣ Γ.">
+            </datalist>
+          </div>
+          <div>
+            <label>Μηχανικός Α&Υ (EF)</label>
+            <input type="text" id="safetyEngInput" value="ΧΑΡΟΥΤΙΟΥΝΙΑΝ Μ." required />
+          </div>
+          <div>
+            <label>Προβλεπόμενο Ωράριο (Έντυπο)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="time" id="plannedStart" value="07:30" />
+              <input type="time" id="plannedEnd" value="17:00" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">✅ Καταχώρηση Άδειας & Ενημέρωση Excel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAB 3: PERMANENT QR CODES -->
+  <div id="tab-qr" class="tab-content">
+    <div class="card no-print">
+      <h2>📱 Μόνιμα QR Συνεργείων (Πλαστικοποίηση για Γραφείο)</h2>
+      <p style="font-size:0.9rem; color:#475569; margin-top:0;">
+        Κάθε QR παραμένει <strong>μόνιμο</strong>. Όταν το σκανάρετε με το κινητό, ανοίγει αυτόματα τις άδειες της συγκεκριμένης εταιρείας για την <strong>τρέχουσα ημέρα</strong> ώστε να πατήσετε «Έναρξη» ή «Κλείσιμο».
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+        <input type="text" id="newQrCompany" placeholder="Όνομα νέας εταιρείας (π.χ. ΚΑΤΣΑΡΟΣ ΑΕ)" style="max-width:280px;" />
+        <input type="text" id="newQrForeman" placeholder="Συνήθης Εργοδηγός (προαιρετικό)" style="max-width:250px;" />
+        <button class="btn btn-primary" style="width:auto; padding:10px 16px;" onclick="addCompanyQR()">+ Προσθήκη QR</button>
+        <button class="btn btn-outline" onclick="window.print()">🖨️ Εκτύπωση Σελίδας QR</button>
+      </div>
+    </div>
+
+    <div class="qr-grid" id="qrGrid"></div>
+  </div>
+
+  <!-- TAB 4: EXCEL TABLE & GOOGLE SHEETS SYNC -->
+  <div id="tab-excel" class="tab-content">
+    <div class="card">
+      <h2>📊 Πίνακας Καταγραφής Αδειών (Μορφή Excel ΜΠΑΛΛΙΑΝ)</h2>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="btn btn-success" onclick="exportToExcel()">📥 Λήψη Αρχείου Excel (.xlsx)</button>
+        <button class="btn btn-outline" onclick="loadSampleData()">🔄 Φόρτωση Δειγμάτων (από αρχείο σας)</button>
+        <button class="btn btn-outline" style="color:var(--danger); border-color:var(--danger);" onclick="clearAllData()">🗑️ Καθαρισμός Όλων</button>
+      </div>
+      <div class="table-wrap">
+        <table id="excelTable">
+          <thead>
+            <tr>
+              <th>Α/Α</th>
+              <th>ΑΡΙΘΜΟΣ ΑΔΕΙΑΣ</th>
+              <th>ΕΙΔΟΣ ΕΡΓΑΣΙΑΣ</th>
+              <th>ΜΗΧΑΝΙΚΟΣ Α&Υ (EF)</th>
+              <th>ΥΠΕΥΘΥΝΟΣ ΧΩΡΟΥ (ΜΠΑΛΛΙΑΝ)</th>
+              <th>ΥΠΕΥΘΥΝΟΣ ΣΥΝΕΡΓΕΙΟΥ</th>
+              <th>ΕΤΑΙΡΕΙΑ</th>
+              <th>ΠΕΡΙΓΡΑΦΗ ΕΡΓΑΣΙΩΝ</th>
+              <th>ΠΕΡΙΟΧΗ / ΖΩΝΗ (BLD)</th>
+              <th>ΗΜΕΡΑ ΕΡΓΑΣΙΑΣ</th>
+              <th>ΕΝΑΡΞΗ</th>
+              <th>ΛΗΞΗ</th>
+              <th>ΚΛΕΙΣΙΜΟ</th>
+              <th>ΚΑΤΑΣΤΑΣΗ</th>
+            </tr>
+          </thead>
+          <tbody id="excelTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>☁️ Συγχρονισμός PC & Κινητού (Google Sheets URL)</h2>
+      <p style="font-size:0.88rem; color:#475569;">
+        Για να βλέπετε τις ίδιες άδειες ταυτόχρονα από το PC του γραφείου και το κινητό σας στο εργοτάξιο, επικολλήστε εδώ το Web App URL από το Google Apps Script (οδηγίες στη συνομιλία). Χωρίς URL, τα δεδομένα αποθηκεύονται τοπικά στη συσκευή σας.
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/..../exec" style="flex:1; min-width:260px;" />
+        <button class="btn btn-primary" style="width:auto;" onclick="saveGasUrl()">Αποθήκευση Σύνδεσης</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Προεπιλεγμένα συνεργεία από το Excel και την αίτησή σας
+  const DEFAULT_COMPANIES = [
+    { name: "LPI", foreman: "ΚΑΡΑΚΩΣΤΑΣ Χ." },
+    { name: "MUEHLHAN", foreman: "ΡΑΠΤΗΣ Χ." },
+    { name: "ANADI", foreman: "REGUS KRISTION" },
+    { name: "DEMCON", foreman: "ISMLAMAJ B." },
+    { name: "ΜΟΥΣΟΥΛΗΣ", foreman: "ΚΑΡΑΣΑΒΒΑΣ Δ." },
+    { name: "ΣΚΟΠΕΛΙΤΗΣ", foreman: "ΣΚΟΠΕΛΙΤΗΣ ΜΗΝΑΣ" },
+    { name: "ΣΥΜΕΩΝΑΚΗΣ", foreman: "ΣΥΜΕΩΝΑΚΗΣ Δ." },
+    { name: "D3S", foreman: "BANO PETRIT" },
+    { name: "ΜΠΑΛΛΙΑΝ", foreman: "ΜΑΤΖΟΥΡΑΝΑΚΗΣ Ν." },
+    { name: "ΓΚΡΕΜΟΣ", foreman: "QAMAR HUSSEIN" },
+    { name: "ΑΡΤΙΟΝ", foreman: "ΖΕΦΙ ΒΑΛΙΝ" },
+    { name: "GRINETON", foreman: "ΓΡΙΒΕΑΣ ΓΙΩΡΓΟΣ" }
+  ];
+
+  let permits = JSON.parse(localStorage.getItem("arena_permits") || "[]");
+  let companies = JSON.parse(localStorage.getItem("arena_companies") || JSON.stringify(DEFAULT_COMPANIES));
+  let gasUrl = localStorage.getItem("arena_gas_url") || "";
+  let qrActiveCompany = null;
+
+  function todayISO(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return d.toISOString().split("T")[0];
+  }
+
+  function formatDateGR(iso) {
+    if (!iso) return "";
+    const [y, m, d] = iso.split("-");
+    return `${parseInt(d)}/${parseInt(m)}/${y}`;
+  }
+
+  function nowTimeStr() {
+    const d = new Date();
+    return d.toTimeString().slice(0, 5);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    setTimeout(() => { t.style.display = "none"; }, 3000);
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(el => el.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    document.getElementById("btn-" + tabId).classList.add("active");
+    if (tabId === "tab-today") renderToday();
+    if (tabId === "tab-new") updatePermitNumber();
+    if (tabId === "tab-qr") renderQRs();
+    if (tabId === "tab-excel") renderExcelTable();
+  }
+
+  function saveState() {
+    localStorage.setItem("arena_permits", JSON.stringify(permits));
+    localStorage.setItem("arena_companies", JSON.stringify(companies));
+    if (gasUrl) syncToGoogleSheets();
+  }
+
+  // Αυτόματη παραγωγή αριθμού άδειας βάσει ΗΜΕΡΟΜΗΝΙΑΣ ΕΚΔΟΣΗΣ (π.χ. 20261205-1)
+  function updatePermitNumber() {
+    const issueIso = document.getElementById("issueDate").value || todayISO();
+    const compact = issueIso.replace(/-/g, "");
+    const sameDayCount = permits.filter(p => p.permitNumber && p.permitNumber.startsWith(compact + "-")).length;
+    document.getElementById("permitNumber").value = `${compact}-${sameDayCount + 1}`;
+  }
+
+  function populateCompanyDropdowns() {
+    const dl = document.getElementById("companiesList");
+    const filterSel = document.getElementById("filterCompany");
+    const chips = document.getElementById("quickCompanyChips");
+    dl.innerHTML = "";
+    filterSel.innerHTML = '<option value="ALL">Όλες οι Εταιρείες</option>';
+    chips.innerHTML = "";
+
+    companies.forEach((c, idx) => {
+      const opt = document.createElement("option");
+      opt.value = c.name;
+      dl.appendChild(opt);
+
+      const fopt = document.createElement("option");
+      fopt.value = c.name;
+      fopt.textContent = c.name;
+      filterSel.appendChild(fopt);
+
+      if (idx < 6) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = c.name;
+        btn.onclick = () => {
+          document.getElementById("companyInput").value = c.name;
+          autoFillForeman();
+        };
+        chips.appendChild(btn);
+      }
+    });
+  }
+
+  function autoFillForeman() {
+    const val = document.getElementById("companyInput").value.trim().toUpperCase();
+    const found = companies.find(c => c.name.toUpperCase() === val);
+    if (found && found.foreman) {
+      document.getElementById("foremanInput").value = found.foreman;
+    }
+  }
+
+  function setWorkDateOffset(days) {
+    document.getElementById("workDate").value = todayISO(days);
+  }
+  function setVal(id, v) { document.getElementById(id).value = v; }
+  function appendDesc(txt) {
+    const el = document.getElementById("descInput");
+    el.value = el.value ? (el.value + " " + txt) : txt;
+  }
+
+  function createPermit(e) {
+    e.preventDefault();
+    const compName = document.getElementById("companyInput").value.trim().toUpperCase();
+    const foremanName = document.getElementById("foremanInput").value.trim().toUpperCase();
+
+    // Αν είναι νέα εταιρεία, αποθήκευσέ την για μελλοντική χρήση & QR
+    if (!companies.some(c => c.name.toUpperCase() === compName)) {
+      companies.push({ name: compName, foreman: foremanName });
+      populateCompanyDropdowns();
+    }
+
+    const newPermit = {
+      id: Date.now().toString(),
+      aa: permits.length + 1,
+      permitNumber: document.getElementById("permitNumber").value,
+      workType: "ΥΨΟΣ",
+      safetyEng: document.getElementById("safetyEngInput").value.trim().toUpperCase(),
+      siteManager: document.getElementById("siteManagerInput").value.trim().toUpperCase(),
+      foreman: foremanName,
+      company: compName,
+      description: document.getElementById("descInput").value.trim().toUpperCase(),
+      zone: document.getElementById("zoneInput").value.trim().toUpperCase(),
+      issueDate: document.getElementById("issueDate").value,
+      workDate: document.getElementById("workDate").value,
+      plannedStart: document.getElementById("plannedStart").value,
+      plannedEnd: document.getElementById("plannedEnd").value,
+      actualStart: "",
+      actualCloseTime: "",
+      closeDate: "",
+      status: "PENDING" // PENDING -> OPEN -> CLOSED
+    };
+
+    permits.push(newPermit);
+    saveState();
+    showToast(`✅ Εκδόθηκε η άδεια ${newPermit.permitNumber} (${compName})`);
+
+    // Καθαρισμός ζώνης & περιγραφής για γρήγορη 2η άδεια του ίδιου συνεργείου
+    document.getElementById("zoneInput").value = "";
+    document.getElementById("descInput").value = "";
+    updatePermitNumber();
+  }
+
+  function setFilterToday() {
+    document.getElementById("filterDate").value = todayISO(0);
+    renderToday();
+  }
+  function setFilterTomorrow() {
+    document.getElementById("filterDate").value = todayISO(1);
+    renderToday();
+  }
+  function clearQrFilter() {
+    qrActiveCompany = null;
+    document.getElementById("qrBanner").style.display = "none";
+    document.getElementById("filterCompany").value = "ALL";
+    renderToday();
+  }
+
+  function openPermit(id) {
+    const p = permits.find(x => x.id === id);
+    if (!p) return;
+    p.status = "OPEN";
+    p.actualStart = nowTimeStr();
+    saveState();
+    showToast(`🟢 Άνοιξε η άδεια ${p.permitNumber} (${p.actualStart})`);
+    renderToday();
+  }
+
+  function closePermit(id) {
+    const p = permits.find(x => x.id === id);
+    if (!p) return;
+    p.status = "CLOSED";
+    if (!p.actualStart) p.actualStart = p.plannedStart;
+    p.actualCloseTime = nowTimeStr();
+    p.closeDate = todayISO(0);
+    saveState();
+    showToast(`🔒 Έκλεισε η άδεια ${p.permitNumber} (${p.actualCloseTime})`);
+    renderToday();
+  }
+
+  function closeAllForCompany(compName, dateIso) {
+    let count = 0;
+    permits.forEach(p => {
+      if (p.company === compName && p.workDate === dateIso && p.status !== "CLOSED") {
+        p.status = "CLOSED";
+        if (!p.actualStart) p.actualStart = p.plannedStart;
+        p.actualCloseTime = nowTimeStr();
+        p.closeDate = todayISO(0);
+        count++;
+      }
+    });
+    if (count > 0) {
+      saveState();
+      showToast(`🔒 Έκλεισαν ${count} άδειες της ${compName}`);
+      renderToday();
+    }
+  }
+
+  function openAllForCompany(compName, dateIso) {
+    let count = 0;
+    permits.forEach(p => {
+      if (p.company === compName && p.workDate === dateIso && p.status === "PENDING") {
+        p.status = "OPEN";
+        p.actualStart = nowTimeStr();
+        count++;
+      }
+    });
+    if (count > 0) {
+      saveState();
+      showToast(`🟢 Άνοιξαν ${count} άδειες της ${compName}`);
+      renderToday();
+    }
+  }
+
+  function renderToday() {
+    const selectedDate = document.getElementById("filterDate").value || todayISO(0);
+    const selectedComp = qrActiveCompany || document.getElementById("filterCompany").value;
+    const container = document.getElementById("todayList");
+
+    let filtered = permits.filter(p => p.workDate === selectedDate);
+    if (selectedComp && selectedComp !== "ALL") {
+      filtered = filtered.filter(p => p.company === selectedComp);
+    }
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="card" style="text-align:center; padding:30px; color:#64748b;">
+          <h3>Δεν υπάρχουν καταχωρημένες άδειες για ${formatDateGR(selectedDate)} ${selectedComp !== 'ALL' ? '(' + selectedComp + ')' : ''}</h3>
+          <button class="btn btn-primary" style="width:auto; margin-top:10px;" onclick="switchTab('tab-new')">➕ Έκδοση Νέας Άδειας</button>
+        </div>`;
+      return;
+    }
+
+    // Ομαδοποίηση ανά εταιρεία
+    const grouped = {};
+    filtered.forEach(p => {
+      if (!grouped[p.company]) grouped[p.company] = [];
+      grouped[p.company].push(p);
+    });
+
+    let html = "";
+    Object.keys(grouped).sort().forEach(comp => {
+      const list = grouped[comp];
+      const pendingCount = list.filter(x => x.status === "PENDING").length;
+      const unclosedCount = list.filter(x => x.status !== "CLOSED").length;
+      const isHighlighted = (qrActiveCompany === comp);
+
+      html += `
+        <div class="company-group ${isHighlighted ? 'highlight-qr' : ''}">
+          <div class="company-header">
+            <div>
+              <span class="company-title">🏢 ${comp}</span>
+              <span style="font-size:0.85rem; color:#475569; margin-left:8px;">(${list.length} άδειες)</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${pendingCount > 1 ? `<button class="btn btn-success btn-sm" onclick="openAllForCompany('${comp}', '${selectedDate}')">🟢 Άνοιγμα Όλων (${pendingCount})</button>` : ''}
+              ${unclosedCount > 1 ? `<button class="btn btn-danger btn-sm" onclick="closeAllForCompany('${comp}', '${selectedDate}')">🔒 Κλείσιμο Όλων (${unclosedCount})</button>` : ''}
+            </div>
+          </div>
+      `;
+
+      list.forEach(p => {
+        let statusBadge = "";
+        let actionBtns = "";
+
+        if (p.status === "PENDING") {
+          statusBadge = `<span class="badge badge-pending">⏳ Προς Πρωινό Έλεγχο</span>`;
+          actionBtns = `
+            <button class="btn btn-success btn-sm" onclick="openPermit('${p.id}')">🟢 ΑΝΟΙΓΜΑ (Έλεγχος OK)</button>
+            <button class="btn btn-outline btn-sm" onclick="closePermit('${p.id}')">Κλείσιμο</button>
+          `;
+        } else if (p.status === "OPEN") {
+          statusBadge = `<span class="badge badge-open">🟢 ΑΝΟΙΧΤΗ (Έναρξη: ${p.actualStart})</span>`;
+          actionBtns = `
+            <button class="btn btn-danger btn-sm" onclick="closePermit('${p.id}')">🔒 ΚΛΕΙΣΙΜΟ ΑΔΕΙΑΣ</button>
+          `;
+        } else {
+          statusBadge = `<span class="badge badge-closed">🔒 ΚΛΕΙΣΤΗ (${p.actualStart} - ${p.actualCloseTime})</span>`;
+          actionBtns = `<button class="btn btn-outline btn-sm" onclick="openPermit('${p.id}')">Επαναφορά</button>`;
+        }
+
+        html += `
+          <div class="permit-row">
+            <div style="flex:1; min-width:240px;">
+              <div style="font-weight:800; color:#0f172a; font-size:0.98rem;">
+                [${p.permitNumber}] — ${p.zone}
+              </div>
+              <div style="font-size:0.86rem; color:#334155; margin-top:2px;">
+                ${p.description} • <em>Εργοδηγός: ${p.foreman}</em> • Χώρου: ${p.siteManager}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              ${statusBadge}
+              ${actionBtns}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+    });
+
+    container.innerHTML = html;
+  }
+
+  // QR Generator
+  function renderQRs() {
+    const grid = document.getElementById("qrGrid");
+    grid.innerHTML = "";
+    const baseUrl = window.location.href.split("?")[0];
+
+    companies.forEach(c => {
+      const card = document.createElement("div");
+      card.className = "qr-card";
+      const targetUrl = `${baseUrl}?company=${encodeURIComponent(c.name)}`;
+
+      card.innerHTML = `
+        <h3>${c.name}</h3>
+        <p>${c.foreman || "Συνεργείο"}</p>
+        <div class="qr-box" id="qr-${c.name.replace(/\W/g, '_')}"></div>
+        <button class="btn btn-outline btn-sm no-print" style="width:100%; margin-top:6px;" onclick="simulateScan('${c.name}')">📲 Δοκιμή Σκαναρίσματος</button>
+      `;
+      grid.appendChild(card);
+
+      new QRCode(card.querySelector(".qr-box"), {
+        text: targetUrl,
+        width: 140,
+        height: 140
+      });
+    });
+  }
+
+  function addCompanyQR() {
+    const name = document.getElementById("newQrCompany").value.trim().toUpperCase();
+    const foreman = document.getElementById("newQrForeman").value.trim().toUpperCase();
+    if (!name) return;
+    if (!companies.some(c => c.name === name)) {
+      companies.push({ name, foreman });
+      saveState();
+      populateCompanyDropdowns();
+      renderQRs();
+      showToast(`✅ Προστέθηκε μόνιμο QR για ${name}`);
+    }
+    document.getElementById("newQrCompany").value = "";
+    document.getElementById("newQrForeman").value = "";
+  }
+
+  function simulateScan(companyName) {
+    qrActiveCompany = companyName;
+    document.getElementById("filterDate").value = todayISO(0);
+    document.getElementById("qrBannerCompany").textContent = companyName;
+    document.getElementById("qrBanner").style.display = "block";
+    switchTab("tab-today");
+  }
+
+  // Excel Table & Export
+  function renderExcelTable() {
+    const tbody = document.getElementById("excelTbody");
+    tbody.innerHTML = "";
+    permits.forEach((p, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td><strong>${p.permitNumber}</strong></td>
+        <td>${p.workType}</td>
+        <td>${p.safetyEng}</td>
+        <td>${p.siteManager}</td>
+        <td>${p.foreman}</td>
+        <td>${p.company}</td>
+        <td>${p.description}</td>
+        <td>${p.zone}</td>
+        <td>${formatDateGR(p.workDate)}</td>
+        <td>${p.actualStart || p.plannedStart}</td>
+        <td>${p.actualCloseTime || p.plannedEnd}</td>
+        <td>${p.closeDate ? formatDateGR(p.closeDate) : ""}</td>
+        <td>${p.status === 'CLOSED' ? 'ΚΛΕΙΣΤΗ' : (p.status === 'OPEN' ? 'ΑΝΟΙΧΤΗ' : 'ΠΡΟΣ ΕΛΕΓΧΟ')}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function exportToExcel() {
+    const rows = [
+      ["A/A", "ΑΡΙΘΜΟΣ ΑΔΕΙΑΣ", "ΕΙΔΟΣ ΕΡΓΑΣΙΑΣ", "ΜΗΧΑΝΙΚΟΣ Α&Υ", "ΥΠΕΥΘΥΝΟΣ ΧΩΡΟΥ", "ΥΠΕΥΘΥΝΟΣ ΑΣΦΑΛΕΙΑΣ ΣΥΝΕΡΓΕΙΟΥ", "", "ΠΕΡΙΓΡΑΦΗ ΕΡΓΑΣΙΩΝ", "ΠΕΡΙΟΧΗ / ΖΩΝΗ ΕΡΓΑΣΙΑΣ", "ΗΜΕΡΟΜΗΝΙΕΣ", "", "", ""],
+      ["", "", "", "EF", "ΜΠΑΛΛΙΑΝ", "ΟΝΟΜΑ", "ΕΤΑΙΡΕΙΑ", "", "(BLD)", "ΗΜΕΡΑ", "ΕΝΑΡΞΗ", "ΛΗΞΗ", "ΚΛΕΙΣΙΜΟ"]
+    ];
+
+    permits.forEach((p, idx) => {
+      rows.push([
+        idx + 1,
+        p.permitNumber,
+        p.workType,
+        p.safetyEng,
+        p.siteManager,
+        p.foreman,
+        p.company,
+        p.description,
+        p.zone,
+        formatDateGR(p.workDate),
+        p.actualStart || p.plannedStart,
+        p.actualCloseTime || p.plannedEnd,
+        p.closeDate ? formatDateGR(p.closeDate) : ""
+      ]);
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Φύλλο1");
+    XLSX.writeFile(wb, `ΑΔΕΙΕΣ_ΕΡΓΑΣΙΩΝ_ΣΕ_ΥΨΟΣ_${todayISO(0)}.xlsx`);
+    showToast("📥 Το αρχείο Excel κατέβηκε!");
+  }
+
+  function loadSampleData() {
+    const today = todayISO(0);
+    const compact = today.replace(/-/g, "");
+    permits = [
+      {
+        id: "101", aa: 1, permitNumber: `${compact}-1`, workType: "ΥΨΟΣ",
+        safetyEng: "ΧΑΡΟΥΤΙΟΥΝΙΑΝ Μ.", siteManager: "ΚΟΥΚΟΥΒΑΝΗΣ Γ.",
+        foreman: "ΚΑΡΑΚΩΣΤΑΣ Χ.", company: "LPI",
+        description: "ΤΟΠΟΘΕΤΗΣΗ ΣΧΑΡΩΝ (ΣΚΑΛΑ)", zone: "3ος (ΠΕΙΡΑΙΩΣ)",
+        issueDate: today, workDate: today, plannedStart: "07:30", plannedEnd: "17:00",
+        actualStart: "07:35", actualCloseTime: "", closeDate: "", status: "OPEN"
+      },
+      {
+        id: "102", aa: 2, permitNumber: `${compact}-2`, workType: "ΥΨΟΣ",
+        safetyEng: "ΧΑΡΟΥΤΙΟΥΝΙΑΝ Μ.", siteManager: "ΚΟΥΚΟΥΒΑΝΗΣ Γ.",
+        foreman: "ΚΑΡΑΚΩΣΤΑΣ Χ.", company: "LPI",
+        description: "ΤΡΑΒΗΓΜΑ ΚΑΛΩΔΙΩΝ (ΣΚΑΛΑ)", zone: "-2 (ΚΟΥΖΙΝΑ)",
+        issueDate: today, workDate: today, plannedStart: "07:30", plannedEnd: "17:00",
+        actualStart: "07:40", actualCloseTime: "", closeDate: "", status: "OPEN"
+      },
+      {
+        id: "103", aa: 3, permitNumber: `${compact}-3`, workType: "ΥΨΟΣ",
+        safetyEng: "ΧΑΡΟΥΤΙΟΥΝΙΑΝ Μ.", siteManager: "ΜΑΤΖΟΥΡΑΝΑΚΗΣ Ν.",
+        foreman: "REGUS KRISTION", company: "ANADI",
+        description: "ΤΟΠΟΘΕΤΗΣΗ ΓΥΨΟΣΑΝΙΔΑΣ", zone: "1ος (WC)",
+        issueDate: today, workDate: today, plannedStart: "08:00", plannedEnd: "17:00",
+        actualStart: "", actualCloseTime: "", closeDate: "", status: "PENDING"
+      }
+    ];
+    saveState();
+    renderToday();
+    renderExcelTable();
+    showToast("🔄 Φορτώθηκαν 3 δοκιμαστικές άδειες για σήμερα!");
+  }
+
+  function clearAllData() {
+    if (confirm("Να διαγραφούν όλες οι καταχωρημένες άδειες;")) {
+      permits = [];
+      saveState();
+      renderToday();
+      renderExcelTable();
+    }
+  }
+
+  // Google Sheets Sync
+  function saveGasUrl() {
+    gasUrl = document.getElementById("gasUrlInput").value.trim();
+    localStorage.setItem("arena_gas_url", gasUrl);
+    updateSyncBadge();
+    if (gasUrl) syncFromGoogleSheets();
+  }
+
+  function updateSyncBadge() {
+    const dot = document.getElementById("syncDot");
+    const txt = document.getElementById("syncText");
+    if (gasUrl) {
+      dot.classList.remove("local");
+      txt.textContent = "Συγχρονισμός Cloud (Google Sheets)";
+    } else {
+      dot.classList.add("local");
+      txt.textContent = "Τοπική Αποθήκευση (Browser)";
+    }
+  }
+
+  async function syncToGoogleSheets() {
+    if (!gasUrl) return;
+    try {
+      await fetch(gasUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "saveAll", permits })
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  async function syncFromGoogleSheets() {
+    if (!gasUrl) return;
+    try {
+      const res = await fetch(gasUrl);
+      const data = await res.json();
+      if (Array.isArray(data.permits)) {
+        permits = data.permits;
+        localStorage.setItem("arena_permits", JSON.stringify(permits));
+        renderToday();
+        renderExcelTable();
+        showToast("☁️ Ενημερώθηκε από το Google Sheets");
+      }
+    } catch (e) { console.error(e); }
+  }
+
+  // Init
+  window.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("issueDate").value = todayISO(0);
+    document.getElementById("workDate").value = todayISO(1); // Προεπιλογή: Αύριο (όπως είπατε: έρχεται απόγευμα για αύριο)
+    document.getElementById("filterDate").value = todayISO(0);
+    document.getElementById("gasUrlInput").value = gasUrl;
+
+    populateCompanyDropdowns();
+    updatePermitNumber();
+    updateSyncBadge();
+
+    // Έλεγχος αν ανοίχτηκε μέσω σκαναρίσματος QR (?company=LPI)
+    const params = new URLSearchParams(window.location.search);
+    const scannedCompany = params.get("company");
+    if (scannedCompany) {
+      simulateScan(scannedCompany.toUpperCase());
+    } else {
+      if (permits.length === 0) loadSampleData();
+      else renderToday();
+    }
+  });
+</script>
+</body>
+</html>
